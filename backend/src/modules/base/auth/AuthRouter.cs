@@ -1,4 +1,5 @@
 using DotnetNative.Core.Errors;
+using DotnetNative.Core.Http;
 using DotnetNative.Modules.Base.Users;
 
 namespace DotnetNative.Modules.Base.Auth;
@@ -21,6 +22,8 @@ public static class AuthRouter
                 return await auth.LoginAsync(username.ToString(), password.ToString());
             })
             .Accepts<LoginForm>("application/x-www-form-urlencoded")
+            // RFC 6749 fixes the token response, and Swagger's Authorize button reads it.
+            .ExcludeFromEnvelope()
             .WithName("auth_login_access_token");
 
         group.MapGet("/me", (HttpContext http) => UserPublic.From(http.CurrentUser()))
