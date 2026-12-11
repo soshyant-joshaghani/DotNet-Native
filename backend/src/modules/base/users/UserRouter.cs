@@ -1,3 +1,4 @@
+using DotnetNative.Core.OpenApi;
 using DotnetNative.Modules.Base.Auth;
 
 namespace DotnetNative.Modules.Base.Users;
@@ -14,7 +15,8 @@ public static class UserRouter
 
         group.MapPost("/admin", (UserCreate body, UserService users) => users.CreateAsync(body))
             .RequireSuperuser()
-            .WithName("users_create");
+            .WithName("users_create")
+            .WithErrors(new ApiErrorDoc(UserResponseCodes.EmailTaken, 400, "Another user already has this email"));
 
         group.MapGet("/{id}/admin", (Guid id, HttpContext http, UserService users) =>
                 users.GetAsync(id, http.CurrentUser()))
@@ -24,7 +26,8 @@ public static class UserRouter
         group.MapPatch("/{id}/admin", (Guid id, UserUpdate body, UserService users) =>
                 users.UpdateAsync(id, body))
             .RequireSuperuser()
-            .WithName("users_update");
+            .WithName("users_update")
+            .WithErrors(new ApiErrorDoc(UserResponseCodes.EmailTaken, 409, "Another user already has this email"));
 
         group.MapDelete("/{id}/admin", (Guid id, HttpContext http, UserService users) =>
                 users.DeleteAsync(id, http.CurrentUser()))
